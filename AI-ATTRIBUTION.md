@@ -232,3 +232,8 @@
 - Tool: Claude Code
 - Task: Add a dead-letter queue for each SQS queue (postStatusDLQ, updateFeedDLQ) so a message that fails 5 times is set aside instead of being retried until it expires.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts
+- Tool: Claude Code
+- Task: Change postStatus to save the status to the story and then send a PostStatusMessage to the post-status queue, instead of writing every follower's feed during the request.
+- Review: DONE
