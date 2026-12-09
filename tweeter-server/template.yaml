@@ -630,21 +630,25 @@ Resources:
 
 
   #
-  # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queue Lambda Functions
   #
+  # Timeout may not exceed the queue's VisibilityTimeout (60).
 
-  #   MyQueueFunction:
-  #     Type: AWS::Serverless::Function
-  #     Properties:
-  #       FunctionName: MyQueueFunction
-  #       Handler: <PATH TO LAMBDA HANDLER>
-  #       Policies: *commonPolicies
-  #       Events:
-  #         SQSTrigger:
-  #           Type: SQS
-  #           Properties:
-  #             Queue: !GetAtt MyQueue.Arn
-  #             Enabled: true
+  postUpdateFeedMessagesLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: postUpdateFeedMessagesLambda
+      Handler: lambda/status/PostUpdateFeedMessagesLambda.handler
+      Policies: *commonPolicies
+      Timeout: 60
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt postStatusQueue.Arn
+            # One status per invocation, so a failure retries only that status.
+            BatchSize: 1
+            Enabled: true
 
 
   #

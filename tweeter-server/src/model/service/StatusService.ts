@@ -2,12 +2,16 @@
 import { StatusDto, UserDto } from "tweeter-shared";
 import { DAOFactory } from "../dao/DAOFactory";
 import { FollowDAO } from "../dao/FollowDAO";
-import { PostStatusMessage, QueueDAO } from "../dao/QueueDAO";
+import { PostStatusMessage, QueueDAO, UpdateFeedMessage } from "../dao/QueueDAO";
 import { StatusDAO, StoredStatus } from "../dao/StatusDAO";
 import { UserDAO } from "../dao/UserDAO";
 import { AuthorizationService } from "./AuthorizationService";
 import { AuthorizedService } from "./AuthorizedService";
 import { badRequest, unauthorized } from "./ServiceErrors";
+
+// Followers per UpdateFeedMessage. Each message becomes 20 batch writes of 25;
+// smaller pages spread the work over more messages.
+const FOLLOWERS_PER_FEED_MESSAGE = 500;
 
 export class StatusService extends AuthorizedService {
   private readonly userDAO: UserDAO;
@@ -15,6 +19,7 @@ export class StatusService extends AuthorizedService {
   private readonly feedDAO: StatusDAO;
   private readonly followDAO: FollowDAO;
   private readonly postStatusQueue: QueueDAO<PostStatusMessage>;
+  private readonly updateFeedQueue: QueueDAO<UpdateFeedMessage>;
 
   // authorizationService is optional (see AuthorizedService).
   public constructor(
@@ -27,6 +32,7 @@ export class StatusService extends AuthorizedService {
     this.feedDAO = daoFactory.getFeedDAO();
     this.followDAO = daoFactory.getFollowDAO();
     this.postStatusQueue = daoFactory.getPostStatusQueue();
+    this.updateFeedQueue = daoFactory.getUpdateFeedQueue();
   }
 
   // Shared by the story and feed lists: authorizes, loads a page of stored
@@ -100,5 +106,27 @@ export class StatusService extends AuthorizedService {
     // Writing every follower's feed can take far longer than the author should
     // wait, so it is handed to a queue and done asynchronously.
     await this.postStatusQueue.send({ status: stored });
+  }
+
+  // Called by the postStatusQueue worker, not by a client, so there is no auth
+  // token to check: postStatus already authorized the author. Reads the
+  // author's followers one page at a time and queues a feed update for each
+  // page, so no lambda holds all 10,000+ followers at once.
+  public async enqueueFeedUpdates(status: StoredStatus): Promise<void> {
+    let lastFollower: string | null = null;
+    let hasMore = true;
+
+    while (hasMore) {
+      const page = await this.followDAO.getPageOfFollowers(
+        status.authorAlias,
+        FOLLOWERS_PER_FEED_MESSAGE,
+        lastFollower,
+      );
+      if (page.items.length > 0) {
+        await this.updateFeedQueue.send({ status, followerAliases: page.items });
+        lastFollower = page.items[page.items.length - 1];
+      }
+      hasMore = page.hasMore && page.items.length > 0;
+    }
   }
 }

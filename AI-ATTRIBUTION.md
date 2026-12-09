@@ -237,3 +237,8 @@
 - Tool: Claude Code
 - Task: Change postStatus to save the status to the story and then send a PostStatusMessage to the post-status queue, instead of writing every follower's feed during the request.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/lambda/SqsEvent.ts (new file), tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts (new file), tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Add the PostUpdateFeedMessages lambda: it reads postStatusQueue and, through a new StatusService.enqueueFeedUpdates, pages through the author's followers and sends one UpdateFeedMessage per page of 500 to updateFeedQueue.
+- Review: DONE
