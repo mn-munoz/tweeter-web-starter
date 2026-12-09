@@ -114,7 +114,7 @@ describe("ServerFacade", () => {
     it("rejects an invalid auth token", async () => {
       await expect(
         serverFacade.getMoreFollowers({ ...firstPageRequest, token: "not-a-real-token" }),
-      ).rejects.toThrow("unauthorized");
+      ).rejects.toThrow("Invalid auth token");
     });
   });
 

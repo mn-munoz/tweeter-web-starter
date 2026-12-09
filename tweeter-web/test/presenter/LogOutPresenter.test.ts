@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { AuthToken } from "tweeter-shared";
 import {
   LogOutPresenter,
@@ -59,7 +60,7 @@ describe("LogOutPresenter", () => {
 
     verify(
       mockLogOutPresenterView.displayErrorMessage(
-        "Failed to log user out because of exception: Error: An error occured",
+        "Failed to log user out: An error occured",
       ),
     ).never();
   });
@@ -71,7 +72,7 @@ describe("LogOutPresenter", () => {
 
     verify(
       mockLogOutPresenterView.displayErrorMessage(
-        "Failed to log user out because of exception: Error: An error occured",
+        "Failed to log user out: An error occured",
       ),
     ).once();
     verify(mockLogOutPresenterView.deleteMessage("message123")).never();

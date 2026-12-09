@@ -277,3 +277,8 @@
 - Tool: Claude Code
 - Task: Investigate post-status and feed latency over 1 second (CloudWatch showed cold starts and first requests after idle taking 1-2 s at 128 MB) and raise the Lambda memory, and with it CPU, from 128 MB to 1024 MB.
 - Review: DONE
+
+## 2026-12-09: tweeter-server/src/lambda/withErrorMapping.ts, tweeter-web/src/network/ClientCommunicator.ts, tweeter-web/src/presenter/Presenter.ts, tweeter-web/test/presenter/LogOutPresenter.test.ts, tweeter-web/test/presenter/PostStatusPresenter.test.ts, tweeter-web/test/network/ServerFacade.test.ts
+- Tool: Claude Code
+- Task: Hide error-handling internals from users: the server returns a generic message for unexpected errors (details only in CloudWatch), the client strips the status tags and the "Client communicator" wrapper, and the presenter shows "Failed to <action>: <reason>"; update the tests that checked the old text.
+- Review: DONE

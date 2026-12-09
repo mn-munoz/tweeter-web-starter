@@ -1,6 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { TweeterRequest, TweeterResponse } from "tweeter-shared";
 
+// Shown instead of technical details when there is no useful server message.
+const UNREACHABLE_MESSAGE = "Could not reach the server. Please check your connection and try again.";
+const FALLBACK_MESSAGE = "Something went wrong. Please try again.";
+
 export class ClientCommunicator {
   private SERVER_URL: string;
 
@@ -32,25 +36,35 @@ export class ClientCommunicator {
 
     console.log(`Fetching '${url}' with params '${JSON.stringify(params)}'`);
 
+    let resp: Response;
     try {
-      const resp: Response = await fetch(url, params);
-
-      if (resp.ok) {
-        // resp.json() returns Promise<any>, so there is no type checking on the response.
-        const response: RES = await resp.json();
-        return response;
-      } else {
-        // API Gateway error templates return { "error": "<message>" }
-        const error = await resp.json();
-        throw new Error(error.error);
-      }
+      resp = await fetch(url, params);
     } catch (error) {
+      // fetch only throws when the request never got a response (e.g. offline).
       console.error(error);
-      throw new Error(
-        `Client communicator ${params.method} failed:\n${
-          (error as Error).message
-        }`,
-      );
+      throw new Error(UNREACHABLE_MESSAGE);
+    }
+
+    if (resp.ok) {
+      // resp.json() returns Promise<any>, so there is no type checking on the response.
+      const response: RES = await resp.json();
+      return response;
+    }
+
+    throw new Error(await this.getErrorMessage(resp, endpoint));
+  }
+
+  // API Gateway error templates return { "error": "[tag] <message>" }. The tag
+  // only selects the status code, so it is logged but not shown to the user.
+  private async getErrorMessage(resp: Response, endpoint: string): Promise<string> {
+    try {
+      const body = await resp.json();
+      console.error(`${endpoint} failed with status ${resp.status}: ${body.error}`);
+      const message = String(body.error ?? "").replace(/^\[[a-z-]+\]\s*/, "");
+      return message || FALLBACK_MESSAGE;
+    } catch (error) {
+      console.error(`${endpoint} failed with status ${resp.status}`, error);
+      return FALLBACK_MESSAGE;
     }
   }
 

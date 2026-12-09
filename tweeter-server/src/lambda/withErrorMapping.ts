@@ -1,6 +1,10 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { internalServerError, isTaggedError } from "../model/service/ServiceErrors";
 
+// What the client sees for any unexpected error. The real error (which can name
+// tables, queues or AWS services) is only logged, to CloudWatch.
+const INTERNAL_ERROR_MESSAGE = "Something went wrong on our end. Please try again.";
+
 // Wraps a lambda handler so any error without a status tag becomes a 500.
 // Without this, API Gateway would match no error pattern and return 200.
 export const withErrorMapping = <REQ, RES>(handler: (request: REQ) => Promise<RES>) => {
@@ -13,7 +17,7 @@ export const withErrorMapping = <REQ, RES>(handler: (request: REQ) => Promise<RE
         throw error;
       }
       console.error(error);
-      throw internalServerError(message);
+      throw internalServerError(INTERNAL_ERROR_MESSAGE);
     }
   };
 };

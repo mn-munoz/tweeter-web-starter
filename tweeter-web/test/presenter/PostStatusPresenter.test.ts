@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import {
   anything,
   capture,
@@ -94,7 +95,7 @@ describe("PostStatusPresenter", () => {
     );
 
     verify(mockPostStatusPresenterView.deleteMessage("message123")).once();
-    verify(mockPostStatusPresenterView.displayErrorMessage("Failed to post status because of exception: Error: An error occured")).once();
+    verify(mockPostStatusPresenterView.displayErrorMessage("Failed to post status: An error occured")).once();
 
     verify(mockPostStatusPresenterView.setPost("")).never();
     verify(mockPostStatusPresenterView.displayInfoMessage("Status posted!", 2000)).never();
