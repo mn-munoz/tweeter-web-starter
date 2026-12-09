@@ -242,3 +242,13 @@
 - Tool: Claude Code
 - Task: Add the PostUpdateFeedMessages lambda: it reads postStatusQueue and, through a new StatusService.enqueueFeedUpdates, pages through the author's followers and sends one UpdateFeedMessage per page of 500 to updateFeedQueue.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/lambda/status/UpdateFeedsLambda.ts (new file), tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Add the UpdateFeeds lambda: it reads updateFeedQueue and, through a new StatusService.updateFeeds, batch-writes the status into the feed of each follower in the message, with its concurrency capped so it doesn't overrun the feed table's write capacity.
+- Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/dao/FollowDAO.ts, tweeter-server/src/model/dao/dynamo/DynamoFollowDAO.ts
+- Tool: Claude Code
+- Task: Clean up after the queue fan-out: remove the now-unused getAllFollowers (interface and DynamoDB implementation) and its ALL_FOLLOWERS_PAGE_SIZE constant.
+- Review: DONE

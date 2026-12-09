@@ -23,7 +23,4 @@ export interface FollowDAO {
     pageSize: number,
     lastFollowerAlias: string | null,
   ): Promise<DataPage<string>>;
-
-  // Returns every follower's alias (used to fan a new status out to feeds).
-  getAllFollowers(followeeAlias: string): Promise<string[]>;
 }
