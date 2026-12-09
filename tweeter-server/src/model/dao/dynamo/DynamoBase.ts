@@ -1,5 +1,5 @@
 // AI-assisted: see AI-ATTRIBUTION.md
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, ProvisionedThroughputExceededException } from "@aws-sdk/client-dynamodb";
 import {
   BatchWriteCommand,
   BatchWriteCommandInput,
@@ -63,7 +63,9 @@ export abstract class DynamoBase {
   // Writes any number of items to this table using BatchWriteItem, which takes
   // at most 25 items per request. Items DynamoDB couldn't write (usually because
   // the table's write capacity was exceeded) come back as UnprocessedItems and
-  // are retried with an increasing delay.
+  // are retried with an increasing delay. If it could write none of them, it
+  // throws ProvisionedThroughputExceededException instead; that is retried the
+  // same way, with the whole chunk.
   protected async batchWriteChunked(items: Record<string, any>[]): Promise<void> {
     for (let i = 0; i < items.length; i += BATCH_WRITE_LIMIT) {
       let requests: BatchWriteRequests | undefined = items
@@ -78,10 +80,17 @@ export abstract class DynamoBase {
           await sleep(Math.min(BASE_RETRY_DELAY_MS * 2 ** (attempt - 1), MAX_RETRY_DELAY_MS));
         }
 
-        const output: BatchWriteCommandOutput = await this.client.send(
-          new BatchWriteCommand({ RequestItems: { [this.tableName]: requests } }),
-        );
-        requests = output.UnprocessedItems?.[this.tableName];
+        try {
+          const output: BatchWriteCommandOutput = await this.client.send(
+            new BatchWriteCommand({ RequestItems: { [this.tableName]: requests } }),
+          );
+          requests = output.UnprocessedItems?.[this.tableName];
+        } catch (error) {
+          if (!(error instanceof ProvisionedThroughputExceededException)) {
+            throw error;
+          }
+          // Nothing was written: keep the same requests for the next attempt.
+        }
       }
     }
   }

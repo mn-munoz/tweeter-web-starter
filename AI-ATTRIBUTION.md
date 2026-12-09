@@ -252,3 +252,13 @@
 - Tool: Claude Code
 - Task: Clean up after the queue fan-out: remove the now-unused getAllFollowers (interface and DynamoDB implementation) and its ALL_FOLLOWERS_PAGE_SIZE constant.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/src/scripts/populate.ts (new file), tweeter-server/package.json
+- Tool: Claude Code
+- Task: Write the script that populates the database for the scalability tests: create ~10,000 test users who all follow a given existing user, then set that user's stored follower count; add an npm "populate" script to run it.
+- Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/dao/dynamo/DynamoBase.ts
+- Tool: Claude Code
+- Task: Make batchWriteChunked retry a ProvisionedThroughputExceededException (thrown when DynamoDB can write none of a batch, e.g. when a GSI is throttled) with the same backoff it uses for unprocessed items, instead of failing.
+- Review: DONE
