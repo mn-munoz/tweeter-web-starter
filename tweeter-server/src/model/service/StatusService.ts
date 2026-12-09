@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { StatusDto, UserDto } from "tweeter-shared";
 import { DAOFactory } from "../dao/DAOFactory";
-import { FollowDAO } from "../dao/FollowDAO";
+import { DataPage } from "../dao/DataPage";
 import { PostStatusMessage, QueueDAO, UpdateFeedMessage } from "../dao/QueueDAO";
 import { StatusDAO, StoredStatus } from "../dao/StatusDAO";
 import { UserDAO } from "../dao/UserDAO";
@@ -13,11 +13,17 @@ import { badRequest, unauthorized } from "./ServiceErrors";
 // smaller pages spread the work over more messages.
 const FOLLOWERS_PER_FEED_MESSAGE = 500;
 
+// Returns a page of aliases of the users who follow userAlias.
+export type FollowerPageFunction = (
+  userAlias: string,
+  pageSize: number,
+  lastFollowerAlias: string | null,
+) => Promise<DataPage<string>>;
+
 export class StatusService extends AuthorizedService {
   private readonly userDAO: UserDAO;
   private readonly storyDAO: StatusDAO;
   private readonly feedDAO: StatusDAO;
-  private readonly followDAO: FollowDAO;
   private readonly postStatusQueue: QueueDAO<PostStatusMessage>;
   private readonly updateFeedQueue: QueueDAO<UpdateFeedMessage>;
 
@@ -30,7 +36,6 @@ export class StatusService extends AuthorizedService {
     this.userDAO = daoFactory.getUserDAO();
     this.storyDAO = daoFactory.getStoryDAO();
     this.feedDAO = daoFactory.getFeedDAO();
-    this.followDAO = daoFactory.getFollowDAO();
     this.postStatusQueue = daoFactory.getPostStatusQueue();
     this.updateFeedQueue = daoFactory.getUpdateFeedQueue();
   }
@@ -110,14 +115,15 @@ export class StatusService extends AuthorizedService {
 
   // Called by the postStatusQueue worker, not by a client, so there is no auth
   // token to check: postStatus already authorized the author. Reads the
-  // author's followers one page at a time and queues a feed update for each
-  // page, so no lambda holds all 10,000+ followers at once.
-  public async enqueueFeedUpdates(status: StoredStatus): Promise<void> {
+  // author's followers one page at a time with getFollowerPage (the worker
+  // passes FollowService's, which owns follow data) and queues a feed update
+  // for each page, so no lambda holds all 10,000+ followers at once.
+  public async enqueueFeedUpdates(status: StoredStatus, getFollowerPage: FollowerPageFunction): Promise<void> {
     let lastFollower: string | null = null;
     let hasMore = true;
 
     while (hasMore) {
-      const page = await this.followDAO.getPageOfFollowers(
+      const page: DataPage<string> = await getFollowerPage(
         status.authorAlias,
         FOLLOWERS_PER_FEED_MESSAGE,
         lastFollower,

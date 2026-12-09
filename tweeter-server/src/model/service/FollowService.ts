@@ -71,6 +71,17 @@ export class FollowService extends AuthorizedService {
     );
   };
 
+  // A page of aliases of the users who follow userAlias. For internal workers
+  // only (the postStatusQueue worker): there is no auth token to check, so no
+  // API Gateway lambda may call this.
+  public async getFollowerAliasPage(
+    userAlias: string,
+    pageSize: number,
+    lastFollowerAlias: string | null,
+  ): Promise<DataPage<string>> {
+    return this.followDAO.getPageOfFollowers(userAlias, pageSize, lastFollowerAlias);
+  }
+
   // Whether userAlias (the logged-in user) follows selectedUserAlias (the displayed user).
   public async getIsFollowerStatus(
     authToken: string,

@@ -262,3 +262,8 @@
 - Tool: Claude Code
 - Task: Make batchWriteChunked retry a ProvisionedThroughputExceededException (thrown when DynamoDB can write none of a batch, e.g. when a GSI is throttled) with the same backoff it uses for unprocessed items, instead of failing.
 - Review: DONE
+
+## 2026-12-09: tweeter-server/src/model/service/FollowService.ts, tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/lambda/status/PostUpdateFeedMessagesLambda.ts
+- Tool: Claude Code
+- Task: Make the PostUpdateFeedMessages lambda read followers through FollowService (as the architecture diagram shows) instead of StatusService using FollowDAO directly.
+- Review: DONE
