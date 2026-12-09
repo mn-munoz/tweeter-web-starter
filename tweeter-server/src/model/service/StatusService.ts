@@ -129,4 +129,12 @@ export class StatusService extends AuthorizedService {
       hasMore = page.hasMore && page.items.length > 0;
     }
   }
+
+  // Called by the updateFeedQueue worker (no auth token, as above). Writes the
+  // status into the feed of each follower in one page.
+  public async updateFeeds(status: StoredStatus, followerAliases: string[]): Promise<void> {
+    if (followerAliases.length > 0) {
+      await this.feedDAO.batchPut(followerAliases, status);
+    }
+  }
 }

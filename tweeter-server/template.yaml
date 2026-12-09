@@ -650,6 +650,28 @@ Resources:
             BatchSize: 1
             Enabled: true
 
+  updateFeedsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: updateFeedsLambda
+      Handler: lambda/status/UpdateFeedsLambda.handler
+      Policies: *commonPolicies
+      Timeout: 60
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt updateFeedQueue.Arn
+            # One page of followers per invocation, so a failure retries only that page.
+            BatchSize: 1
+            # All copies share the feed table's write capacity (at most 100 WCU,
+            # about 100 rows a second). One copy can already write faster than
+            # that, so more copies would mostly wait on throttling retries.
+            # Raise this if the load test shows the table isn't kept busy.
+            ScalingConfig:
+              MaximumConcurrency: 2
+            Enabled: true
+
 
   #
   # DynamoDB Tables
