@@ -217,3 +217,8 @@
 - Tool: Claude Code
 - Task: First incremental step of the SQS feed fan-out: add the queue interface and the two message types (post status, update feed), without wiring them into the factory or services yet.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/package.json, tweeter-server/package-lock.json, tweeter-server/src/model/dao/sqs/SqsQueueDAO.ts (new file), tweeter-server/src/model/dao/DAOFactory.ts, tweeter-server/src/model/dao/dynamo/DynamoDAOFactory.ts
+- Tool: Claude Code
+- Task: Add the @aws-sdk/client-sqs dependency, implement the queue interface with an SQS-backed SqsQueueDAO, and expose the post-status and update-feed queues through the DAO factory (not yet used by any service).
+- Review: DONE

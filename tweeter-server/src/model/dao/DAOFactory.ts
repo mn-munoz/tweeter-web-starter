@@ -2,6 +2,7 @@
 import { AuthTokenDAO } from "./AuthTokenDAO";
 import { FollowDAO } from "./FollowDAO";
 import { ImageDAO } from "./ImageDAO";
+import { PostStatusMessage, QueueDAO, UpdateFeedMessage } from "./QueueDAO";
 import { StatusDAO } from "./StatusDAO";
 import { UserDAO } from "./UserDAO";
 
@@ -14,4 +15,6 @@ export interface DAOFactory {
   getStoryDAO(): StatusDAO;
   getFeedDAO(): StatusDAO;
   getImageDAO(): ImageDAO;
+  getPostStatusQueue(): QueueDAO<PostStatusMessage>;
+  getUpdateFeedQueue(): QueueDAO<UpdateFeedMessage>;
 }
