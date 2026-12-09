@@ -212,3 +212,8 @@
 - Tool: Claude Code
 - Task: Fix the integration tests that broke after switching the server from FakeData to the real database, so they pass, and report any issues found in the code.
 - Review: DONE
+
+## 2026-12-08: tweeter-server/src/model/dao/QueueDAO.ts (new file)
+- Tool: Claude Code
+- Task: First incremental step of the SQS feed fan-out: add the queue interface and the two message types (post status, update feed), without wiring them into the factory or services yet.
+- Review: DONE
