@@ -267,3 +267,13 @@
 - Tool: Claude Code
 - Task: Make the PostUpdateFeedMessages lambda read followers through FollowService (as the architecture diagram shows) instead of StatusService using FollowDAO directly.
 - Review: DONE
+
+## 2026-12-09: tweeter-web/test/integration/PostStatusIntegration.test.ts (new file)
+- Tool: Claude Code
+- Task: Write the M4 integration test: log a user in, post a status through PostStatusPresenter with a ts-mockito mock view, verify the success message was shown, then read the user's story from the server and check the new status and its details.
+- Review: DONE
+
+## 2026-12-09: tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Investigate post-status and feed latency over 1 second (CloudWatch showed cold starts and first requests after idle taking 1-2 s at 128 MB) and raise the Lambda memory, and with it CPU, from 128 MB to 1024 MB.
+- Review: DONE

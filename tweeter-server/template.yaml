@@ -13,7 +13,9 @@ Globals:
     Layers:
       - !Ref tweeterLayer
     Timeout: 30
-    MemorySize: 128
+    # Lambda CPU grows with memory. At 128 MB, cold starts and the first request
+    # after an idle period (new TLS connections to DynamoDB and SQS) took 1-2 s.
+    MemorySize: 1024
     Environment:
       Variables:
         # Read by SqsQueueDAO (see DynamoDAOFactory).
