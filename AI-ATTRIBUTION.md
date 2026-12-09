@@ -222,3 +222,13 @@
 - Tool: Claude Code
 - Task: Add the @aws-sdk/client-sqs dependency, implement the queue interface with an SQS-backed SqsQueueDAO, and expose the post-status and update-feed queues through the DAO factory (not yet used by any service).
 - Review: DONE
+
+## 2026-12-08: tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Add the two SQS queues (postStatusQueue, updateFeedQueue) to template.yaml and pass their URLs to every lambda as POST_STATUS_QUEUE_URL and UPDATE_FEED_QUEUE_URL.
+- Review: DONE
+
+## 2026-12-08: tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Add a dead-letter queue for each SQS queue (postStatusDLQ, updateFeedDLQ) so a message that fails 5 times is set aside instead of being retried until it expires.
+- Review: DONE

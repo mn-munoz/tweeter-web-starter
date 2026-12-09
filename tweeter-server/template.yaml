@@ -14,6 +14,11 @@ Globals:
       - !Ref tweeterLayer
     Timeout: 30
     MemorySize: 128
+    Environment:
+      Variables:
+        # Read by SqsQueueDAO (see DynamoDAOFactory).
+        POST_STATUS_QUEUE_URL: !Ref postStatusQueue
+        UPDATE_FEED_QUEUE_URL: !Ref updateFeedQueue
 
 
 #
@@ -323,13 +328,52 @@ Resources:
               responses: *commonSwaggerResponses
 
   #
-  # SQS Queues  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS Queues
   #
+  # A new status goes on postStatusQueue. Its worker splits the author's
+  # followers into pages and puts one message per page on updateFeedQueue,
+  # whose worker writes that page of feeds.
+  #
+  # VisibilityTimeout must be at least the Timeout of the lambda that reads
+  # the queue, or SAM refuses to connect them. 60 leaves room to give the
+  # queue workers a longer timeout than the 30-second default.
+  #
+  # Both are standard queues, so a message may arrive more than once or out
+  # of order. That is safe because feed writes are idempotent puts and feeds
+  # are sorted by timestamp. A message that fails maxReceiveCount times is
+  # moved to the queue's dead-letter queue instead of being retried for days.
 
-  #   MyQueue:
-  #     Type: AWS::SQS::Queue
-  #     Properties:
-  #       QueueName: MyQueue
+  postStatusQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: postStatusQueue
+      VisibilityTimeout: 60
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt postStatusDLQ.Arn
+        maxReceiveCount: 5
+
+  updateFeedQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: updateFeedQueue
+      VisibilityTimeout: 60
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt updateFeedDLQ.Arn
+        maxReceiveCount: 5
+
+  # Dead-letter queues: nothing reads them. Failed messages wait here, for the
+  # maximum of 14 days, so they can be inspected in the SQS console.
+  postStatusDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: postStatusDLQ
+      MessageRetentionPeriod: 1209600
+
+  updateFeedDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: updateFeedDLQ
+      MessageRetentionPeriod: 1209600
 
 
   #
