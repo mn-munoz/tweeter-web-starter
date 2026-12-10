@@ -282,3 +282,8 @@
 - Tool: Claude Code
 - Task: Hide error-handling internals from users: the server returns a generic message for unexpected errors (details only in CloudWatch), the client strips the status tags and the "Client communicator" wrapper, and the presenter shows "Failed to <action>: <reason>"; update the tests that checked the old text.
 - Review: DONE
+
+## 2026-12-09: tweeter-server/src/lambda/status/UpdateFeedsLambda.ts, tweeter-server/src/model/service/StatusService.ts, tweeter-server/template.yaml
+- Tool: Claude Code
+- Task: Apply the course's throttling example to feed updates: UpdateFeedsLambda spends at least one second per message, and feed messages shrink from 500 to 50 followers, so two workers write 100 rows a second to match the feed table's 100 WCU.
+- Review: DONE

@@ -666,10 +666,11 @@ Resources:
             Queue: !GetAtt updateFeedQueue.Arn
             # One page of followers per invocation, so a failure retries only that page.
             BatchSize: 1
-            # All copies share the feed table's write capacity (at most 100 WCU,
-            # about 100 rows a second). One copy can already write faster than
-            # that, so more copies would mostly wait on throttling retries.
-            # Raise this if the load test shows the table isn't kept busy.
+            # All copies share the feed table's write capacity (100 WCU, about
+            # 100 rows a second). Each copy writes one 50-follower message and
+            # then waits out the rest of a second (see UpdateFeedsLambda), so 2
+            # copies write 100 rows a second. Change this together with
+            # FOLLOWERS_PER_FEED_MESSAGE and MIN_MILLIS_PER_MESSAGE.
             ScalingConfig:
               MaximumConcurrency: 2
             Enabled: true

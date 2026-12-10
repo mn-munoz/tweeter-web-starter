@@ -9,9 +9,12 @@ import { AuthorizationService } from "./AuthorizationService";
 import { AuthorizedService } from "./AuthorizedService";
 import { badRequest, unauthorized } from "./ServiceErrors";
 
-// Followers per UpdateFeedMessage. Each message becomes 20 batch writes of 25;
-// smaller pages spread the work over more messages.
-const FOLLOWERS_PER_FEED_MESSAGE = 500;
+// Followers per UpdateFeedMessage: 2 batch writes of 25. UpdateFeedsLambda
+// spends at least one second on each message, and two copies of it run at
+// once, so feeds are written at 100 rows a second: the feed table's 100 WCU.
+// Change this together with MIN_MILLIS_PER_MESSAGE in UpdateFeedsLambda and
+// MaximumConcurrency in template.yaml.
+const FOLLOWERS_PER_FEED_MESSAGE = 50;
 
 // Returns a page of aliases of the users who follow userAlias.
 export type FollowerPageFunction = (
